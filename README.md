@@ -79,5 +79,11 @@ point `gco` at ghq's default: `git config --global gco.root '~/ghq'`.
 ## Releasing
 
 Push a tag such as `v0.1.0`. The release workflow runs the tests, creates the
-GitHub release and updates the formula in `zerovox/homebrew-tap`. It needs a
-`HOMEBREW_TAP_TOKEN` secret that can write to that repository.
+GitHub release and updates the formula in `zerovox/homebrew-tap`.
+
+The last step uses the `HOMEBREW_TAP_TOKEN` secret, a fine-grained personal
+access token with read and write access to that repository's contents. **It
+expires on 22 March 2027**, and after that releases will stop reaching Homebrew.
+To renew it, [regenerate the token](https://github.com/settings/personal-access-tokens),
+[update the secret](https://github.com/zerovox/gco/settings/secrets/actions) and
+change the date here.
