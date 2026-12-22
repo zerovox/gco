@@ -11,9 +11,29 @@ Clone git repositories into a predictable place, and get back to them quickly.
 
 ## Install
 
+On macOS, or anywhere with Homebrew:
+
 ```sh
 brew install zerovox/tap/gco
 ```
+
+On Linux, for Intel and AMD (for ARM, replace `amd64` with `arm64`):
+
+```sh
+# Debian, Ubuntu
+curl -fLO https://github.com/zerovox/gco/releases/latest/download/gco_linux_amd64.deb
+sudo apt install ./gco_linux_amd64.deb
+
+# Fedora
+sudo dnf install https://github.com/zerovox/gco/releases/latest/download/gco_linux_amd64.rpm
+
+# Anything else, with git installed
+curl -fL https://github.com/zerovox/gco/releases/latest/download/gco_linux_amd64.tar.gz |
+  sudo tar -xz -C /usr/local/bin gco
+```
+
+These don't update themselves; run the same commands again for a new version.
+With Go, you can also use `go install github.com/zerovox/gco@latest`.
 
 Then add the shell integration to the end of your shell's startup file. A
 program can't change its shell's directory by itself, so `gco cd` needs this.
@@ -78,8 +98,9 @@ point `gco` at ghq's default: `git config --global gco.root '~/ghq'`.
 
 ## Releasing
 
-Push a tag such as `v0.1.0`. The release workflow runs the tests, creates the
-GitHub release and updates the formula in `zerovox/homebrew-tap`.
+Push a tag such as `v0.1.0`. The release workflow runs the tests, builds the
+Linux packages and tries them on several distributions, creates the GitHub
+release and updates the formula in `zerovox/homebrew-tap`.
 
 The last step uses the `HOMEBREW_TAP_TOKEN` secret, a fine-grained personal
 access token with read and write access to that repository's contents. **It

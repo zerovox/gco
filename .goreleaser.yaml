@@ -1,0 +1,52 @@
+# Builds the Linux downloads. macOS goes through Homebrew, which builds from
+# source (see packaging/gco.rb).
+version: 2
+project_name: gco
+
+builds:
+  - env: [CGO_ENABLED=0]
+    goos: [linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+# File names leave out the version so that links to the latest release work.
+archives:
+  - formats: [tar.gz]
+    name_template: "gco_{{ .Os }}_{{ .Arch }}"
+    # Owned by root, as the README unpacks it with sudo.
+    builds_info: { owner: root, group: root, mode: 0755 }
+    files:
+      - src: LICENSE
+        info: { owner: root, group: root }
+      - src: README.md
+        info: { owner: root, group: root }
+
+nfpms:
+  - formats: [deb, rpm]
+    file_name_template: "gco_{{ .Os }}_{{ .Arch }}"
+    maintainer: zerovox <933064+zerovox@users.noreply.github.com>
+    homepage: https://github.com/zerovox/gco
+    description: Clone git repositories into a predictable place and cd back to them
+    license: MIT
+    section: vcs
+    bindir: /usr/bin
+    mtime: "{{ .CommitDate }}"
+    dependencies: [git]
+    recommends: [fzf]
+    contents:
+      - src: LICENSE
+        dst: /usr/share/doc/gco/LICENSE
+      - src: README.md
+        dst: /usr/share/doc/gco/README.md
+
+checksum:
+  name_template: checksums.txt
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-dev"
+
+# The release workflow publishes with gh, which writes the notes.
+changelog:
+  disable: true

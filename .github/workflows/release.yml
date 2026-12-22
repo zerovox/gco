@@ -9,14 +9,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: go test ./...
+      - name: Build the Linux packages
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "~> v2"
+          args: release --clean --skip=publish
+      - run: packaging/test-linux.sh
+      # From here on, every step can be run again if a later one fails.
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+          gh release upload "$GITHUB_REF_NAME" --clobber \
+            dist/*.tar.gz dist/*.deb dist/*.rpm dist/checksums.txt
       - name: Update the Homebrew tap
         env:
           # A fine-grained token with write access to the tap's contents.
@@ -33,5 +46,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Formula/gco.rb
-          git commit -m "gco $GITHUB_REF_NAME"
+          git diff --cached --quiet || git commit -m "gco $GITHUB_REF_NAME"
           git push
